@@ -41,6 +41,8 @@ except ModuleNotFoundError:
 from h5pxblock.utils import (
     get_h5p_storage,
     str2bool,
+    store_h5p_file_cloud,
+    store_h5p_file_local,
     unpack_and_upload_on_cloud,
     unpack_package_local_path,
 )
@@ -88,6 +90,12 @@ class H5PPlayerXBlock(XBlock, CompletableXBlockMixin):
     h5p_content_json_path = String(
         display_name=_("Upload H5P content"),
         help=_("Upload H5P content"),
+        scope=Scope.settings,
+    )
+
+    h5p_original_file_path = String(
+        display_name=_("Original H5P file path"),
+        help=_("Path to the original uploaded H5P file"),
         scope=Scope.settings,
     )
 
@@ -238,6 +246,17 @@ class H5PPlayerXBlock(XBlock, CompletableXBlockMixin):
             'h5pxblockmedia', self.get_block_path_prefix
         )
 
+    @property
+    def local_h5p_file_path(self):
+        h5p_file_dir = os.path.join(settings.MEDIA_ROOT, "h5p_original_files", self.get_block_path_prefix)
+        return os.path.join(h5p_file_dir, "original.h5p")
+
+    @property
+    def cloud_h5p_file_path(self):
+        return os.path.join(
+            self.cloud_storage_path, "original.h5p"
+        )
+
     def get_context_studio(self):
         return {
             "field_display_name": self.fields["display_name"],
@@ -251,6 +270,7 @@ class H5PPlayerXBlock(XBlock, CompletableXBlockMixin):
             "weight": self.fields["weight"],
             "points": self.fields["points"],
             "h5p_xblock": self,
+            "original_file": self.fields["h5p_original_file_path"]
         }
 
     def studio_view(self, context=None):
@@ -342,10 +362,24 @@ class H5PPlayerXBlock(XBlock, CompletableXBlockMixin):
                 "size": h5p_package.size,
             }
             self.h5p_content_meta = meta_data
+            
+            # Store the original H5P file before unpacking
             if self.store_content_on_local_fs:
+                log.info("Storing H5P content on local filesystem")
+                try:
+                    store_h5p_file_local(h5p_package, self.local_h5p_file_path)
+                except Exception as exp:
+                    log.error("Error while storing H5P file on local filesystem: %s", exp)
+                self.h5p_original_file_path = self.local_h5p_file_path
                 unpack_package_local_path(h5p_package, self.local_storage_path)
                 self.h5p_content_json_path = self.h5p_content_url
             else:
+                log.info("Storing H5P content on cloud storage")
+                try:
+                    store_h5p_file_cloud(h5p_package, H5P_STORAGE, self.cloud_h5p_file_path)
+                except Exception as exp:
+                    log.error("Error while storing H5P file on cloud storage: %s", exp)
+                self.h5p_original_file_path = self.cloud_h5p_file_path
                 unpack_and_upload_on_cloud(
                     h5p_package, H5P_STORAGE, self.cloud_storage_path
                 )

@@ -93,6 +93,42 @@ def unpack_package_local_path(package, path):
         h5p_zip.extractall(path)
 
 
+def store_h5p_file_local(package, file_path):
+    """
+    Stores the original H5P file in local filesystem
+    """
+    if hasattr(settings, 'SAVE_H5P_ORIGINAL_FILE') and not settings.SAVE_H5P_ORIGINAL_FILE:
+        log.info('Skipping storing original H5P file as SAVE_H5P_ORIGINAL_FILE is set to False')
+        return
+
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+    
+    # Reset package file pointer to beginning
+    package.seek(0)
+    
+    with open(file_path, 'wb') as dest_file:
+        for chunk in package.chunks():
+            dest_file.write(chunk)
+    
+    log.info('Original H5P file stored at %s', file_path)
+
+
+def store_h5p_file_cloud(package, storage, file_path):
+    """
+    Stores the original H5P file in cloud storage
+    """
+    # Reset package file pointer to beginning
+    package.seek(0)
+    
+    # Create ContentFile from the package
+    content_file = ContentFile(package.read())
+    
+    # Save to cloud storage
+    storage.save(file_path, content_file)
+    
+    log.info('Original H5P file stored in cloud at %s', file_path)
+
+
 def unpack_and_upload_on_cloud(package, storage, path):
     """
     Unpacks a zip file and upload it on cloud storage

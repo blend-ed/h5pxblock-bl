@@ -19,8 +19,10 @@
         </div>
       </div>
       {% if h5p_xblock.h5p_content_meta %}
-      <div class="tip setting-help "><span><b>{% trans "Currently:" %}</b> {{ h5p_xblock.h5p_content_meta.name }}</span>&nbsp;<span><b>{% trans "Upload time:" %}</b> {{ h5p_xblock.h5p_content_meta.upload_time }}</span></div>
+      <div class="tip setting-help "><span><b>{% trans "Currently:" %}</b> {{ h5p_xblock.h5p_content_meta.name }}</span>&nbsp;<span><b>{% trans "Upload time:" %}</b> {{ h5p_xblock.h5p_content_meta.upload_time }}</span>&nbsp;{% if h5p_xblock.h5p_original_file_path %}<span class="tip setting-help"><b>{% trans "Original file:" %}</b> {{ h5p_xblock.h5p_original_file_path }}</span>{% endif %}</div>
       {% endif %}
+
+      
 
       <div class="astrodivider"><div class="astrodividermask"></div><span><i>OR</i></span></div>
       <div class="wrapper-comp-setting">
