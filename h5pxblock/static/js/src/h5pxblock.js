@@ -17,7 +17,7 @@ function H5PPlayerXBlock(runtime, element, args) {
                 frame: args.frame,
                 copyright: args.copyright,
                 icon: args.icon,
-                fullScreen: args.fullScreen,
+                semiFullScreen: args.fullScreen,
                 user: userObj,
                 saveFreq: args.saveFreq,
                 customJs: args.customJsPath,
